@@ -1,0 +1,24 @@
+services:
+  api:
+    build: .
+    ports: ["8082:8080"]
+    environment:
+      DATABASE_URL: postgres://app:app@postgres:5432/notifications?sslmode=disable
+      WORKERS_COUNT: "4"
+      DELIVERY_DELAY: "15s"
+    depends_on:
+      postgres: { condition: service_healthy }
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: notifications }
+    ports: ["5434:5432"]
+    volumes:
+      - ./migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+      - notificationdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d notifications"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  notificationdata:
