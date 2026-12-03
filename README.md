@@ -26,7 +26,7 @@
 
 #### 1. Клонирование репозитория:
 ```sh
-git clone https://github.com
+git clone https://github.com/safarov-nm/go-notification-service.git
 cd go-notification-service
 ```
 
